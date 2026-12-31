@@ -12,8 +12,8 @@ export default function LiveMap({ vehicles = [], activeTrips = [], focusedTripId
     if (!containerRef.current || mapRef.current) return;
 
     const map = L.map(containerRef.current, {
-      center: [12.9896, 80.2000],
-      zoom: 11,
+      center: [8.8049, 78.1460],
+      zoom: 12,
       zoomControl: true,
     });
 

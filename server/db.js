@@ -11,7 +11,7 @@ export function getDb() {
   }
   const raw = fs.readFileSync(DB_PATH, 'utf8');
   const parsed = JSON.parse(raw);
-  if (parsed.seed_version !== 'tn-v2') {
+  if (parsed.seed_version !== 'tcr-v3') {
     cache = seedDatabase();
     return cache;
   }

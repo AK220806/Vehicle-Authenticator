@@ -75,7 +75,7 @@ function AppShell() {
                 </span>
               </div>
               <p className="hidden sm:block text-[11px] text-slate-500 truncate">
-                Tamil Nadu Fleet &amp; Vehicle Authentication Portal
+                Digisailor Thoothukudi HQ — Fleet &amp; Vehicle Authentication Portal
               </p>
             </div>
           </div>

@@ -302,7 +302,7 @@ export default function EmployeeDashboard({ activeSection = 'book', setActiveSec
               <textarea
                 rows={2}
                 required
-                placeholder="e.g. Client visit at TIDEL Park..."
+                placeholder="e.g. Client visit at Digisailor Thoothukudi, Jayam Towers..."
                 value={purpose}
                 onChange={(e) => setPurpose(e.target.value)}
                 className="w-full rounded-xl bg-slate-50 border border-slate-200 px-3 py-2.5 text-xs text-slate-900 focus:bg-white focus:outline-none focus:border-sky-500"

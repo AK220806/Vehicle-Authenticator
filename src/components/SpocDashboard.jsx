@@ -11,6 +11,10 @@ import {
   AlertCircle,
   Calendar,
   FileText,
+  Eye,
+  X,
+  Image as ImageIcon,
+  Receipt,
 } from 'lucide-react';
 import { useFleet } from '../store/fleetStore';
 import LiveMap from './LiveMap';
@@ -55,6 +59,7 @@ function checkCabConflict(cab, trips, targetTrip) {
 export default function SpocDashboard({ activeSection = 'dispatch', setActiveSection }) {
   const { trips, vehicles, profiles, assignCabToTrip } = useFleet();
   const [focusedTripId, setFocusedTripId] = useState(null);
+  const [selectedProofTrip, setSelectedProofTrip] = useState(null);
   const [selectedCabs, setSelectedCabs] = useState({});
   const [assigningId, setAssigningId] = useState(null);
   const [errorMsg, setErrorMsg] = useState('');
@@ -316,7 +321,7 @@ export default function SpocDashboard({ activeSection = 'dispatch', setActiveSec
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
               <Activity className="w-4 h-4 text-emerald-600" />
-              Live Tamil Nadu Fleet GPS Map
+              Live Thoothukudi Fleet GPS Map
             </h2>
             <span className="text-xs text-slate-500">Click any vehicle pin for live telemetry</span>
           </div>
@@ -364,7 +369,7 @@ export default function SpocDashboard({ activeSection = 'dispatch', setActiveSec
                   <th className="px-4 py-3">Distance / Hours</th>
                   <th className="px-4 py-3">Expenses</th>
                   <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Map</th>
+                  <th className="px-4 py-3 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200">
@@ -422,19 +427,28 @@ export default function SpocDashboard({ activeSection = 'dispatch', setActiveSec
                       <td className="px-4 py-3">
                         <TripStatusBadge status={trip.status} />
                       </td>
-                      <td className="px-4 py-3 text-right">
-                        {trip.current_lat && trip.status !== 'completed' && (
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-1.5">
                           <button
-                            onClick={() => {
-                              setFocusedTripId(trip.id);
-                              setActiveSection?.('map');
-                            }}
-                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer"
+                            onClick={() => setSelectedProofTrip(trip)}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 cursor-pointer"
                           >
-                            <Crosshair className="w-3.5 h-3.5" />
-                            Track
+                            <Eye className="w-3.5 h-3.5" />
+                            Proofs
                           </button>
-                        )}
+                          {trip.current_lat && trip.status !== 'completed' && (
+                            <button
+                              onClick={() => {
+                                setFocusedTripId(trip.id);
+                                setActiveSection?.('map');
+                              }}
+                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 cursor-pointer"
+                            >
+                              <Crosshair className="w-3.5 h-3.5" />
+                              Track
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );
@@ -449,6 +463,190 @@ export default function SpocDashboard({ activeSection = 'dispatch', setActiveSec
             pageSize={PAGE_SIZE}
             onPageChange={setPage}
           />
+        </div>
+      )}
+
+      {/* Trip Proofs Modal: Odometer Photos, Expenses & Bill Photos */}
+      {selectedProofTrip && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+          onClick={() => setSelectedProofTrip(null)}
+        >
+          <div
+            className="w-full max-w-3xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white border border-slate-200 shadow-2xl p-4 sm:p-6 space-y-5"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200 pb-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="font-mono text-xs font-bold text-sky-600">
+                    {selectedProofTrip.trip_code}
+                  </span>
+                  <TripStatusBadge status={selectedProofTrip.status} />
+                </div>
+                <h3 className="text-base font-bold text-slate-900 mt-1">
+                  Trip Odometer Proofs &amp; Expenses
+                </h3>
+                <p className="text-xs text-slate-500">
+                  {selectedProofTrip.employee_name} • {selectedProofTrip.pickup_location} →{' '}
+                  {selectedProofTrip.destination}
+                </p>
+              </div>
+              <button
+                onClick={() => setSelectedProofTrip(null)}
+                className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 cursor-pointer"
+                aria-label="Close modal"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Summary Metrics */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="text-slate-500">Start KM</div>
+                <div className="font-mono font-bold text-sky-700 mt-0.5">
+                  {selectedProofTrip.start_km != null ? `${selectedProofTrip.start_km} km` : '—'}
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="text-slate-500">End KM</div>
+                <div className="font-mono font-bold text-rose-700 mt-0.5">
+                  {selectedProofTrip.end_km != null ? `${selectedProofTrip.end_km} km` : '—'}
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
+                <div className="text-slate-500">Distance</div>
+                <div className="font-mono font-bold text-emerald-700 mt-0.5">
+                  {Number(selectedProofTrip.distance_km || 0).toFixed(1)} km
+                </div>
+              </div>
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                <div className="text-amber-700">Total Expenses</div>
+                <div className="font-mono font-bold text-amber-800 mt-0.5">
+                  ₹{Number(selectedProofTrip.total_expenses || 0).toFixed(2)}
+                </div>
+              </div>
+            </div>
+
+            {/* Odometer Photos */}
+            <div className="space-y-2.5">
+              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                <ImageIcon className="w-4 h-4 text-sky-600" />
+                Odometer Photos
+              </h4>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="text-xs font-semibold text-slate-700">
+                    Starting Odometer Photo ({selectedProofTrip.start_km ?? '—'} km)
+                  </div>
+                  {selectedProofTrip.start_odo_photo ? (
+                    <a
+                      href={selectedProofTrip.start_odo_photo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block"
+                    >
+                      <img
+                        src={selectedProofTrip.start_odo_photo}
+                        alt="Starting odometer"
+                        className="w-full h-44 object-cover rounded-lg border border-slate-200"
+                      />
+                    </a>
+                  ) : (
+                    <div className="h-32 rounded-lg border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400">
+                      Not uploaded yet
+                    </div>
+                  )}
+                </div>
+
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                  <div className="text-xs font-semibold text-slate-700">
+                    Ending Odometer Photo ({selectedProofTrip.end_km ?? '—'} km)
+                  </div>
+                  {selectedProofTrip.end_odo_photo ? (
+                    <a
+                      href={selectedProofTrip.end_odo_photo}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block"
+                    >
+                      <img
+                        src={selectedProofTrip.end_odo_photo}
+                        alt="Ending odometer"
+                        className="w-full h-44 object-cover rounded-lg border border-slate-200"
+                      />
+                    </a>
+                  ) : (
+                    <div className="h-32 rounded-lg border border-dashed border-slate-300 flex items-center justify-center text-xs text-slate-400">
+                      Not uploaded yet
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Expenses & Bill Photos */}
+            <div className="space-y-2.5">
+              <div className="flex items-center justify-between">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                  <Receipt className="w-4 h-4 text-amber-600" />
+                  Recorded Expenses &amp; Bill Photos ({(selectedProofTrip.expenses || []).length})
+                </h4>
+                <span className="font-mono text-xs font-bold text-amber-700">
+                  Total: ₹{Number(selectedProofTrip.total_expenses || 0).toFixed(2)}
+                </span>
+              </div>
+
+              {(selectedProofTrip.expenses || []).length === 0 ? (
+                <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">
+                  No toll or trip expenses recorded for this trip.
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  {(selectedProofTrip.expenses || []).map((exp, idx) => (
+                    <div
+                      key={exp.id || idx}
+                      className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="text-xs">
+                          <span className="uppercase font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 mr-1.5">
+                            {exp.type}
+                          </span>
+                          <span className="font-semibold text-slate-800">
+                            {exp.location || exp.description}
+                          </span>
+                          {exp.recorded_at && (
+                            <div className="text-[10px] text-slate-400 mt-0.5">
+                              {new Date(exp.recorded_at).toLocaleString()}
+                            </div>
+                          )}
+                        </div>
+                        <span className="font-mono font-bold text-amber-700 text-xs shrink-0">
+                          ₹{Number(exp.amount || 0).toFixed(2)}
+                        </span>
+                      </div>
+
+                      {exp.receipt_photo ? (
+                        <a href={exp.receipt_photo} target="_blank" rel="noreferrer" className="block">
+                          <img
+                            src={exp.receipt_photo}
+                            alt={`Bill for ${exp.location || exp.description}`}
+                            className="w-full h-36 object-cover rounded-lg border border-slate-200"
+                          />
+                        </a>
+                      ) : (
+                        <div className="h-20 rounded-lg border border-dashed border-slate-300 flex items-center justify-center text-[11px] text-slate-400">
+                          No bill photo attached
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
     </div>
