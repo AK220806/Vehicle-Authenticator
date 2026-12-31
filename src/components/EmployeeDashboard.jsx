@@ -313,7 +313,7 @@ export default function EmployeeDashboard({ activeSection = 'book', setActiveSec
               <label className="block text-xs font-semibold text-slate-700">
                 Additional Passengers (Other Employees)
               </label>
-              <div className="flex gap-2">
+              <div className="flex flex-col sm:flex-row gap-2">
                 <select
                   value={selectedEmpId || otherEmployees[0]?.id || ''}
                   onChange={(e) => setSelectedEmpId(e.target.value)}

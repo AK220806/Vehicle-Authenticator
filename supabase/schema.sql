@@ -102,3 +102,29 @@ CREATE TABLE IF NOT EXISTS public.email_notifications (
 ALTER PUBLICATION supabase_realtime ADD TABLE public.vehicles;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.trips;
 ALTER PUBLICATION supabase_realtime ADD TABLE public.profiles;
+
+-- Grant table privileges to Supabase API roles (fixes "permission denied for table profiles")
+GRANT USAGE ON SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.profiles TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.vehicles TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.trips TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.email_notifications TO anon, authenticated, service_role;
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
+
+-- Disable RLS only if using custom backend JWT auth, or allow service_role/API policies
+ALTER TABLE public.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.vehicles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.trips ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.email_notifications ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow all profiles" ON public.profiles;
+CREATE POLICY "Allow all profiles" ON public.profiles FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow all vehicles" ON public.vehicles;
+CREATE POLICY "Allow all vehicles" ON public.vehicles FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow all trips" ON public.trips;
+CREATE POLICY "Allow all trips" ON public.trips FOR ALL USING (true) WITH CHECK (true);
+
+DROP POLICY IF EXISTS "Allow all email_notifications" ON public.email_notifications;
+CREATE POLICY "Allow all email_notifications" ON public.email_notifications FOR ALL USING (true) WITH CHECK (true);

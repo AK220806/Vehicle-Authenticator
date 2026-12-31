@@ -512,7 +512,7 @@ export default function DriverDashboard({ activeSection = 'start', setActiveSect
                     ))}
                   </ul>
 
-                  <form onSubmit={handleAddPassenger} className="flex gap-2 pt-1">
+                  <form onSubmit={handleAddPassenger} className="flex flex-col sm:flex-row gap-2 pt-1">
                     <input
                       type="text"
                       placeholder="Add passenger name"

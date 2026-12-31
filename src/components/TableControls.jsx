@@ -3,7 +3,7 @@ import { Search, ChevronLeft, ChevronRight, Loader2 } from 'lucide-react';
 
 export function SearchBar({ value, onChange, placeholder = 'Search by code, name, route, or plate...' }) {
   return (
-    <div className="relative flex-1 min-w-[220px] max-w-md">
+    <div className="relative w-full sm:flex-1 sm:min-w-[220px] sm:max-w-md">
       <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-2.5" />
       <input
         type="text"
@@ -24,7 +24,7 @@ export function Pagination({ currentPage, totalItems, pageSize = 5, onPageChange
   const end = Math.min(totalItems, currentPage * pageSize);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200 text-xs text-slate-600">
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-3 border-t border-slate-200 text-xs text-slate-600">
       <span>
         Showing <strong>{start}</strong>–<strong>{end}</strong> of <strong>{totalItems}</strong>
       </span>
