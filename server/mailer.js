@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import { isSupabaseEnabled, supabase } from './supabaseClient.js';
 
 let transporter = null;
 
@@ -35,7 +36,6 @@ export async function sendEmailNotification(db, { tripId, to, eventType, subject
   }
 
   const record = {
-    id: `mail-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
     trip_id: tripId || null,
     recipient_email: to,
     event_type: eventType,
@@ -45,6 +45,20 @@ export async function sendEmailNotification(db, { tripId, to, eventType, subject
     sent_at: new Date().toISOString(),
   };
 
-  db.email_notifications.unshift(record);
-  return record;
+  if (isSupabaseEnabled && supabase) {
+    const { data, error } = await supabase
+      .from('email_notifications')
+      .insert(record)
+      .select()
+      .single();
+    if (error) console.error('[Supabase Email Log Error]', error.message);
+    return data || record;
+  }
+
+  const localRecord = {
+    id: `mail-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+    ...record,
+  };
+  db.email_notifications.unshift(localRecord);
+  return localRecord;
 }

@@ -1,15 +1,20 @@
 import crypto from 'crypto';
+import bcrypt from 'bcryptjs';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'logixtrack-fleet-dev-secret-2026';
 
 export function hashPassword(password) {
-  const salt = crypto.randomBytes(16).toString('hex');
-  const derived = crypto.scryptSync(password, salt, 64).toString('hex');
-  return `${salt}:${derived}`;
+  return bcrypt.hashSync(password, 10);
 }
 
 export function verifyPassword(password, storedHash) {
-  if (!storedHash || !storedHash.includes(':')) return false;
+  if (!storedHash || typeof storedHash !== 'string') return false;
+  // Support Supabase pgcrypto bcrypt hashes ($2a$, $2b$, $2y$)
+  if (storedHash.startsWith('$2a$') || storedHash.startsWith('$2b$') || storedHash.startsWith('$2y$')) {
+    return bcrypt.compareSync(password, storedHash);
+  }
+  // Fallback: support legacy scrypt salt:hex hashes
+  if (!storedHash.includes(':')) return false;
   const [salt, keyHex] = storedHash.split(':');
   const keyBuf = Buffer.from(keyHex, 'hex');
   const derivedBuf = crypto.scryptSync(password, salt, 64);

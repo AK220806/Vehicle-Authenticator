@@ -2,7 +2,6 @@ import React, { useEffect, useRef } from 'react';
 import L from 'leaflet';
 
 const mapboxToken = import.meta.env.VITE_MAPBOX_TOKEN;
-const cartoApiKey = import.meta.env.VITE_CARTO_API_KEY;
 
 export default function LiveMap({ vehicles = [], activeTrips = [], focusedTripId = null, heightClass = 'h-[420px]' }) {
   const containerRef = useRef(null);
@@ -20,8 +19,6 @@ export default function LiveMap({ vehicles = [], activeTrips = [], focusedTripId
 
     const tileUrl = mapboxToken
       ? `https://api.mapbox.com/styles/v1/mapbox/streets-v12/tiles/{z}/{x}/{y}?access_token=${mapboxToken}`
-      : cartoApiKey
-      ? `https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png?api_key=${cartoApiKey}`
       : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
     L.tileLayer(tileUrl, {
